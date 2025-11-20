@@ -1,0 +1,32 @@
+#!name=IYF-TV-Adblock
+#!desc=专门为 iyf.tv 去广告（MITM + QUIC 拒绝 + 播放接口广告清理）
+#!author=ChatGPT
+#!arguments=
+
+########################################
+# RULE
+########################################
+[Rule]
+
+# 阻断 Google 广告 QUIC（否则绕过 MITM）
+AND, ((PROTOCOL,QUIC),(DOMAIN-SUFFIX,googlesyndication.com)), REJECT-NO-DROP
+AND, ((PROTOCOL,QUIC),(DOMAIN-SUFFIX,googleadsserving.cn)), REJECT-NO-DROP
+
+# 拦截 iyf.tv 播放接口做 JSON 去广告
+AND, (DOMAIN-SUFFIX,ppt.iyf.tv), SCRIPT, iyfplay
+
+# 屏蔽直链广告素材
+DOMAIN-SUFFIX,googlesyndication.com, REJECT
+DOMAIN-SUFFIX,doubleclick.net, REJECT
+
+########################################
+# SCRIPT
+########################################
+[Script]
+iyfplay = type=http-response,pattern=^https?:\/\/ppt\.iyf\.tv\/play\?,requires-body=true,max-size=0,binary-body-mode=true,script-path=https://cdn.jsdelivr.net/gh/vpn520/iyf网页这个@latest/iyf.play.js
+
+########################################
+# MITM
+########################################
+[MITM]
+hostname = %APPEND% ppt.iyf.tv,iyf.tv,*.googlesyndication.com,doubleclick.net
